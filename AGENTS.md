@@ -2,10 +2,11 @@
 
 This is Sam's personal Neovim config.
 It lives in its own repo, `github.com/SamHylamia/nvim-config`, which uses SHA-256 object IDs.
-Clone it into `~/.config/nvim` on each machine:
+To set up a new machine, clone the config and run the bootstrap script:
 
 ```sh
 git clone git@github.com:SamHylamia/nvim-config.git ~/.config/nvim
+~/.config/nvim/bootstrap.sh
 ```
 
 The dotfiles repo at `~/.dotfiles` doesn't track this config.
@@ -29,7 +30,27 @@ The same config runs on three kinds of machine:
 
 Never assume a tool is installed.
 Check with `vim.fn.executable()` and skip the feature when the tool is missing.
-On the Baguette machine, Neovim comes from the release tarball in `/opt/nvim-linux-x86_64`.
+
+## Bootstrap
+
+`bootstrap.sh` installs every tool the config uses, on Debian or Ubuntu x86_64 only.
+It skips each tool that is already on PATH, so running it again is safe.
+It ends by installing the plugins and the Treesitter parsers listed in `treesitter.lua`.
+Tools go to `~/.local/bin` beside Sam's other tools, by Sam's choice.
+
+| Tool | Source |
+| --- | --- |
+| build-essential, clangd, ripgrep, git, curl, unzip, shellcheck, shfmt | apt |
+| Neovim | GitHub release tarball, unpacked into `~/.local/share/nvim-linux-x86_64` |
+| uv | Astral's install script |
+| ty, ruff | `uv tool install` |
+| fnm | fnm's install script, which adds itself to `~/.bashrc` |
+| Node.js | `fnm install --lts` |
+| bash-language-server | `npm install -g` |
+| fzf, tree-sitter | GitHub release binaries |
+| lua-language-server | GitHub release, unpacked into `~/.local/share/lua-language-server` |
+
+When a new tool joins the config, add it to `bootstrap.sh` and to this table.
 
 Some features need tools outside Neovim:
 
@@ -87,14 +108,12 @@ Don't add lazy.nvim, Mason or nvim-lspconfig without Sam's approval.
 
 ## Language servers
 
-| Language | Server | Install |
-| --- | --- | --- |
-| Python | ty | `uv tool install ty` |
-| Python | ruff | `uv tool install ruff` |
-| C and C++ | clangd | `sudo apt install clangd` |
-| Shell | bash-language-server | `npm i -g bash-language-server`, which needs node |
-| Lua | lua_ls | Unpack the GitHub release, then link its binary into `~/.local/bin` |
-
+| Language | Server |
+| --- | --- |
+| Python | ty and ruff |
+| C and C++ | clangd |
+| Shell | bash-language-server |
+| Lua | lua_ls |
 
 Ruff turns off its hover so that only ty answers `K`.
 
@@ -153,4 +172,8 @@ Record each suggestion Sam accepts or declines here, with the date, so it isn't 
 - 2026-12-09: Picked fzf-lua over telescope and fff.nvim.
 - 2026-12-09: Confirmed OSC 52 copying works in Chrome's Terminal through herdr.
 - 2026-12-09: Moved the config from the dotfiles repo to its own repo, `nvim-config`.
+- 2026-12-09: Added `bootstrap.sh`. It installs shared tools such as uv and fzf too, if missing.
+- 2026-12-09: Kept tools in `~/.local/bin`, not a directory only Neovim sees.
+- 2026-12-09: Install Neovim in the home directory like the other tools, so it needs no sudo.
+- 2026-12-09: Added shellcheck and shfmt, which bash-language-server uses for linting.
 - 2026-12-09: Turned on `cursorline` for the current line's number only.

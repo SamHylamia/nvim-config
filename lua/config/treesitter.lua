@@ -13,9 +13,11 @@ vim.api.nvim_create_autocmd("PackChanged", {
 
 vim.pack.add({ { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" } })
 
+local parsers = { "python", "bash", "cpp" }
+
 local can_build = vim.fn.executable("tree-sitter") == 1 and vim.fn.executable("cc") == 1
 if can_build then
-  require("nvim-treesitter").install({ "python", "bash", "cpp" })
+  require("nvim-treesitter").install(parsers)
 end
 
 vim.api.nvim_create_autocmd("FileType", {
@@ -25,3 +27,6 @@ vim.api.nvim_create_autocmd("FileType", {
     pcall(vim.treesitter.start, args.buf)
   end,
 })
+
+-- bootstrap.sh reads this list to install parsers before the first real start.
+return { parsers = parsers }
