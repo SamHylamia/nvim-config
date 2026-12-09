@@ -176,4 +176,3 @@ Record each suggestion Sam accepts or declines here, with the date, so it isn't 
 - 2026-12-09: Kept tools in `~/.local/bin`, not a directory only Neovim sees.
 - 2026-12-09: Install Neovim in the home directory like the other tools, so it needs no sudo.
 - 2026-12-09: Added shellcheck and shfmt, which bash-language-server uses for linting.
-- 2026-12-09: Turned on `cursorline` for the current line's number only.
