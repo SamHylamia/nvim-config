@@ -1,0 +1,10 @@
+-- init.lua only loads modules. Settings live in lua/config/.
+require("config.options")
+require("config.clipboard")
+require("config.ui")
+require("config.keymaps")
+require("config.autocmds")
+require("config.lsp")
+require("config.git")
+require("config.finder")
+require("config.treesitter")
