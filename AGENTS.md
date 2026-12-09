@@ -36,11 +36,18 @@ Check with `vim.fn.executable()` and skip the feature when the tool is missing.
 `bootstrap.sh` installs every tool the config uses, on Debian or Ubuntu x86_64 only.
 It skips each tool that is already on PATH, so running it again is safe.
 It ends by installing the plugins and the Treesitter parsers listed in `treesitter.lua`.
+
+`bootstrap.sh --update` also updates the tools, except apt packages, which apt updates.
+It syncs plugins to the revisions in `nvim-pack-lock.json`, so every machine runs the same ones.
+To move plugins to newer versions, run `:lua vim.pack.update()` on one machine and commit the lock.
+
+The script checks each GitHub release download against the SHA-256 digest from GitHub's API.
+It stops if the digest is missing or doesn't match.
 Tools go to `~/.local/bin` beside Sam's other tools, by Sam's choice.
 
 | Tool | Source |
 | --- | --- |
-| build-essential, clangd, ripgrep, git, curl, unzip, shellcheck, shfmt | apt |
+| build-essential, clangd, ripgrep, git, curl, unzip, jq, shellcheck, shfmt | apt |
 | Neovim | GitHub release tarball, unpacked into `~/.local/share/nvim-linux-x86_64` |
 | uv | Astral's install script |
 | ty, ruff | `uv tool install` |
@@ -176,3 +183,4 @@ Record each suggestion Sam accepts or declines here, with the date, so it isn't 
 - 2026-12-09: Kept tools in `~/.local/bin`, not a directory only Neovim sees.
 - 2026-12-09: Install Neovim in the home directory like the other tools, so it needs no sudo.
 - 2026-12-09: Added shellcheck and shfmt, which bash-language-server uses for linting.
+- 2026-12-09: Added checksum checks on GitHub downloads, and a `--update` flag to `bootstrap.sh`.
