@@ -33,31 +33,39 @@ Check with `vim.fn.executable()` and skip the feature when the tool is missing.
 
 ## Bootstrap
 
-`bootstrap.sh` installs every tool the config uses, on Debian or Ubuntu x86_64 only.
-It skips each tool that is already on PATH, so running it again is safe.
-It ends by installing the plugins and the Treesitter parsers listed in `treesitter.lua`.
+The dotfiles repo sets up each machine. Its `~/.config/dotfiles/bootstrap.sh` does this:
 
-`bootstrap.sh --update` also updates the tools, except apt packages, which apt updates.
-It syncs plugins to the revisions in `nvim-pack-lock.json`, so every machine runs the same ones.
+- It installs apt basics, such as build-essential for `cc`, and mise.
+- It installs the general tools pinned in `~/.config/mise/config.toml`, such as Neovim.
+- It clones this repo if it's missing, then runs `bootstrap.sh` from here.
+
+This repo's `bootstrap.sh` sets up what only this config needs:
+
+- It links `mise.toml` into `~/.config/mise/conf.d/nvim.toml` and runs `mise install`.
+  mise reads a project's `mise.toml` only inside that project.
+  The link makes these tools part of the global config, so they work in every directory.
+- It syncs plugins to the revisions in `nvim-pack-lock.json`.
+- It installs and updates the Treesitter parsers listed in `treesitter.lua`.
+
+Running it again is safe, and it brings the machine in line with the repo after a `git pull`.
+
+`mise.toml` pins every tool to an exact version, so nothing updates without Sam's say.
+To update, run `mise upgrade --bump`, or add `--interactive` to pick tools, then commit the pins.
+The command writes through the link into this repo's `mise.toml`.
+mise checks downloads against published checksums.
+It also hides releases younger than its `minimum_release_age`, but an exact pin still installs.
+
+| Tool | Where it's pinned | mise backend |
+| --- | --- | --- |
+| Neovim, Node.js, uv, fzf, ripgrep | dotfiles `~/.config/mise/config.toml` | aqua and core |
+| ruff, ty, tree-sitter, lua-language-server, shellcheck, shfmt | `mise.toml` | aqua |
+| bash-language-server | `mise.toml` | npm, using mise's Node.js |
+| clangd | `mise.toml` | GitHub releases |
+
+When a tool joins this config, add it to `mise.toml` and to this table.
+A general tool that the shell also uses belongs in the dotfiles config instead.
+
 To move plugins to newer versions, run `:lua vim.pack.update()` on one machine and commit the lock.
-
-The script checks each GitHub release download against the SHA-256 digest from GitHub's API.
-It stops if the digest is missing or doesn't match.
-Tools go to `~/.local/bin` beside Sam's other tools, by Sam's choice.
-
-| Tool | Source |
-| --- | --- |
-| build-essential, clangd, ripgrep, git, curl, unzip, jq, shellcheck, shfmt | apt |
-| Neovim | GitHub release tarball, unpacked into `~/.local/share/nvim-linux-x86_64` |
-| uv | Astral's install script |
-| ty, ruff | `uv tool install` |
-| fnm | fnm's install script, which adds itself to `~/.bashrc` |
-| Node.js | `fnm install --lts` |
-| bash-language-server | `npm install -g` |
-| fzf, tree-sitter | GitHub release binaries |
-| lua-language-server | GitHub release, unpacked into `~/.local/share/lua-language-server` |
-
-When a new tool joins the config, add it to `bootstrap.sh` and to this table.
 
 Some features need tools outside Neovim:
 
@@ -87,6 +95,8 @@ Neovim prefers it over OSC 52, so the clipboard then fails without an error.
 - `lua/config/git.lua` sets up gitsigns and its hunk mappings.
 - `lua/config/finder.lua` sets up fzf-lua and its mappings.
 - `lua/config/treesitter.lua` installs parsers and starts Treesitter highlighting.
+- `mise.toml` pins the tools that only this config uses.
+- `bootstrap.sh` installs those tools, the plugins and the parsers.
 - `nvim-pack-lock.json` pins plugin versions. `vim.pack` writes it, so don't edit it by hand.
 - `lsp/<name>.lua` holds one server config each.
   Neovim loads these files from the runtime path.
@@ -184,3 +194,6 @@ Record each suggestion Sam accepts or declines here, with the date, so it isn't 
 - 2026-12-09: Install Neovim in the home directory like the other tools, so it needs no sudo.
 - 2026-12-09: Added shellcheck and shfmt, which bash-language-server uses for linting.
 - 2026-12-09: Added checksum checks on GitHub downloads, and a `--update` flag to `bootstrap.sh`.
+- 2026-12-09: Replaced both with mise. Dotfiles installs general tools, this repo its own tools.
+- 2026-12-09: Pin every tool to an exact version. `mise upgrade --bump` is the only way to update.
+- 2026-12-09: Neovim is a general tool, pinned in dotfiles. clangd comes from GitHub, not apt.
