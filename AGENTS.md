@@ -33,7 +33,7 @@ Check with `vim.fn.executable()` and skip the feature when the tool is missing.
 
 ## Bootstrap
 
-The dotfiles repo sets up each machine. Its `~/.config/dotfiles/bootstrap.sh` does this:
+The dotfiles repo sets up each machine with `~/.local/bin/dotfiles-bootstrap`, which does this:
 
 - It installs apt basics, such as build-essential for `cc`, and mise.
 - It installs the general tools pinned in `~/.config/mise/config.toml`, such as Neovim.
