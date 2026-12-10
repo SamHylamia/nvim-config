@@ -90,6 +90,7 @@ Neovim prefers it over OSC 52, so the clipboard then fails without an error.
 - `lua/config/clipboard.lua` sets up OSC 52 copying when no clipboard tool exists.
 - `lua/config/keymaps.lua` holds mappings that Neovim lacks by default.
 - `lua/config/autocmds.lua` holds autocommands that belong to no other module.
+  One changes into the directory when Neovim starts with a single directory argument.
 - `lua/config/lsp.lua` enables language servers and sets diagnostics, completion and formatting.
 - `lua/config/ui.lua` sets the colorscheme, statusline and which-key.
 - `lua/config/git.lua` sets up gitsigns and its hunk mappings.
@@ -197,3 +198,4 @@ Record each suggestion Sam accepts or declines here, with the date, so it isn't 
 - 2026-12-09: Replaced both with mise. Dotfiles installs general tools, this repo its own tools.
 - 2026-12-09: Pin every tool to an exact version. `mise upgrade --bump` is the only way to update.
 - 2026-12-09: Neovim is a general tool, pinned in dotfiles. clangd comes from GitHub, not apt.
+- 2026-12-10: `nvim <dir>` changes into that directory, so the finder searches it.
