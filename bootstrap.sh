@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install this Neovim config's tools, plugins and Treesitter parsers.
-# Run the dotfiles bootstrap first. It installs mise, Neovim and the other general tools.
+# It needs mise, Neovim and a C compiler, which the dotfiles bootstrap installs.
 # Running this script again syncs the machine with the repo.
 # That means the tool versions in mise.toml, the plugin revisions and the parsers.
 set -euo pipefail
@@ -24,7 +24,7 @@ check_setup() {
   fi
   # Treesitter compiles parsers with cc.
   for cmd in mise cc; do
-    have "$cmd" || die "$cmd is missing. Run the dotfiles bootstrap first."
+    have "$cmd" || die "$cmd is missing. Install it first, for example with the dotfiles bootstrap."
   done
 }
 
@@ -36,7 +36,7 @@ install_tools() {
   ln -sfn "$CONFIG_DIR/mise.toml" "$MISE_CONF_D/nvim.toml"
   mise install
   eval "$(mise env --shell bash)"
-  have nvim || die "nvim is missing. Run the dotfiles bootstrap first."
+  have nvim || die "nvim is missing. Install it first, for example with the dotfiles bootstrap."
 }
 
 # wl-copy hangs on ChromeOS, and Neovim prefers it over OSC 52.

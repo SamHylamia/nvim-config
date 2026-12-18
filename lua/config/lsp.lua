@@ -1,6 +1,6 @@
 -- This file uses native LSP. Server configs live in lsp/<name>.lua, so no plugins are needed.
 -- A server is enabled only if its binary is on PATH, so one config works on every machine.
-local servers = { "ty", "ruff", "clangd", "bashls", "lua_ls" }
+local servers = { "ty", "ruff", "clangd", "bashls", "lua_ls", "just" }
 
 for _, name in ipairs(servers) do
   local cmd = vim.lsp.config[name] and vim.lsp.config[name].cmd
@@ -15,6 +15,28 @@ vim.diagnostic.config({
 })
 
 vim.opt.completeopt = { "menuone", "noselect", "popup" }
+
+-- The completion menu takes the keys VS Code uses.
+-- <Tab> and <S-Tab> select without inserting, <CR> accepts a selection and <Esc> closes the menu.
+-- Without a menu, each key does what it always does.
+local function map_menu_key(lhs, rhs)
+  vim.keymap.set("i", lhs, rhs, { expr = true, replace_keycodes = true })
+end
+map_menu_key("<Tab>", function()
+  return vim.fn.pumvisible() == 1 and "<Down>" or "<Tab>"
+end)
+map_menu_key("<S-Tab>", function()
+  return vim.fn.pumvisible() == 1 and "<Up>" or "<S-Tab>"
+end)
+map_menu_key("<CR>", function()
+  if vim.fn.pumvisible() == 0 then
+    return "<CR>"
+  end
+  return vim.fn.complete_info({ "selected" }).selected ~= -1 and "<C-y>" or "<C-e><CR>"
+end)
+map_menu_key("<Esc>", function()
+  return vim.fn.pumvisible() == 1 and "<C-e>" or "<Esc>"
+end)
 
 -- clangd falls back to LLVM style without a .clang-format file.
 -- Format C and C++ only in projects that define a style, so other code keeps its own.

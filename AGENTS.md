@@ -74,6 +74,9 @@ Some features need tools outside Neovim:
 | Treesitter parsers for Python, bash and C++ | `tree-sitter` CLI and `cc` | Regex highlighting |
 | System clipboard | `wl-clipboard`, `xclip` or a terminal with OSC 52 | No clipboard sync |
 | Finder | `fzf` | No finder mappings |
+| lazygit window | `lazygit` | No `<leader>gg` |
+| Claude Code connection | `claude` | No claudecode.nvim |
+| justfile language server | `just-lsp` | No LSP in justfiles |
 | Icons | A Nerd Font in the local terminal | Icons show as boxes |
 
 `lua/config/clipboard.lua` copies with OSC 52 when no clipboard tool is installed.
@@ -90,10 +93,13 @@ Neovim prefers it over OSC 52, so the clipboard then fails without an error.
 - `lua/config/clipboard.lua` sets up OSC 52 copying when no clipboard tool exists.
 - `lua/config/keymaps.lua` holds mappings that Neovim lacks by default.
 - `lua/config/autocmds.lua` holds autocommands that belong to no other module.
-  One changes into the directory when Neovim starts with a single directory argument.
+  They change into the directory when Neovim starts with a single directory argument,
+  reload files changed outside Neovim, restore the cursor position and set up commit messages.
 - `lua/config/lsp.lua` enables language servers and sets diagnostics, completion and formatting.
-- `lua/config/ui.lua` sets the colorscheme, statusline and which-key.
-- `lua/config/git.lua` sets up gitsigns and its hunk mappings.
+- `lua/config/ui.lua` sets the colorscheme, statusline, which-key and indent guides.
+- `lua/config/git.lua` sets up gitsigns, its hunk mappings and the lazygit window.
+- `lazygit.yml` is added to lazygit's config when lazygit runs inside Neovim.
+- `lua/config/claude.lua` sets up claudecode.nvim.
 - `lua/config/finder.lua` sets up fzf-lua and its mappings.
 - `lua/config/treesitter.lua` installs parsers and starts Treesitter highlighting.
 - `mise.toml` pins the tools that only this config uses.
@@ -114,6 +120,10 @@ The config uses those, plus these plugins:
 - gitsigns.nvim marks changed lines and stages or resets hunks.
 - fzf-lua finds files, text, buffers, help, diagnostics and symbols.
 - nvim-web-devicons gives lualine, which-key and fzf-lua their icons.
+- claudecode.nvim lets a Claude Code session in another terminal connect to Neovim.
+  Claude then sees the selection and open files, and shows its edits as diffs.
+  Claude doesn't run inside Neovim, so its terminal and mappings are off.
+  It follows the latest release, not `main`.
 
 Icons come from the local terminal's font, so they also work over SSH.
 gitsigns treats `~/.dotfiles` as a worktree with `$HOME` as its top level.
@@ -132,6 +142,7 @@ Don't add lazy.nvim, Mason or nvim-lspconfig without Sam's approval.
 | C and C++ | clangd |
 | Shell | bash-language-server |
 | Lua | lua_ls |
+| just | just-lsp |
 
 Ruff turns off its hover so that only ty answers `K`.
 
@@ -169,6 +180,9 @@ Neovim maps these itself, so the config doesn't repeat them:
 - `<leader>fb` finds buffers and `<leader>fh` finds help.
 - `<leader>fd` lists diagnostics and `<leader>fs` lists symbols in the file.
 - `<leader>fr` resumes the last search.
+- `<leader>gg` opens lazygit in a floating window.
+
+In the completion menu, `<Tab>` and `<S-Tab>` select, `<CR>` accepts and `<Esc>` closes it.
 
 The leader is Space.
 
@@ -199,3 +213,7 @@ Record each suggestion Sam accepts or declines here, with the date, so it isn't 
 - 2026-12-09: Pin every tool to an exact version. `mise upgrade --bump` is the only way to update.
 - 2026-12-09: Neovim is a general tool, pinned in dotfiles. clangd comes from GitHub, not apt.
 - 2026-12-10: `nvim <dir>` changes into that directory, so the finder searches it.
+- 2026-12-18: Added from the devcontainer image's default config: reloading changed files,
+  restoring the cursor, commit message spelling, just-lsp, fzf-lua for `vim.ui.select`,
+  indent guides, VS Code keys in the completion menu and the lazygit window.
+- 2026-12-18: Moved claudecode.nvim here from the personal-setup feature, as a connection only.

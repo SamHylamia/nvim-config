@@ -7,6 +7,8 @@ vim.pack.add({ "https://github.com/ibhagwan/fzf-lua" })
 
 local fzf = require("fzf-lua")
 fzf.setup({})
+-- Pickers that use vim.ui.select, such as code actions, open in fzf-lua.
+fzf.register_ui_select()
 
 local function map(lhs, rhs, desc)
   vim.keymap.set("n", lhs, rhs, { desc = desc })

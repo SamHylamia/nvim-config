@@ -1,0 +1,4 @@
+# lua/config/git.lua adds this to lazygit's config only when lazygit runs inside Neovim.
+# The preset makes `e` open files in that Neovim instead of a new one.
+os:
+  editPreset: nvim-remote
